@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediVault - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+      font-family: 'Karla', sans-serif;
+      background-color: #f0f8ff;
+    }
+
+    /* Navbar */
+    .navbar-brand img {
+      width: 70px;
+      height: 70px;
+    }
+
+    .navbar-brand span {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #007bff;
+      margin-left: 10px;
+    }
+
+    .nav-link {
+      font-weight: 600;
+      margin-right: 15px;
+      color: #333;
+    }
+
+    .nav-link:hover {
+      color: #007bff;
+    }
+
+    .btn-custom {
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      margin: 0 5px;
+    }
+
+    .carousel-item img {
+      height: 550px;
+      object-fit: cover;
+    }
+
+    /* Feature Cards */
+    .feature-card {
+      background: white;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .feature-card img {
+      height: 120px;
+      margin-top: 20px;
+    }
+
+    /* About Section */
+    .about-section {
+      padding: 50px 0;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #e3f2fd;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 14px;
+      color: #555;
+      margin-top: 50px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="photos/logo.jpg" alt="Logo">
+      <span>MediVault</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item"><a href="Login.jsp" class="btn btn-primary btn-custom">Login</a></li>
+        <li class="nav-item"><a href="Registeras.jsp" class="btn btn-success btn-custom">Register</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- Carousel -->
+<section id="home">
+<div id="carouselExampleCaptions" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="2500">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="photos/FE1.jpg" class="d-block w-100" alt="Slide 1">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Welcome to MediVault</h5>
+        <p>Your Health Records, Anytime, Anywhere.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="photos/FE2.jpg" class="d-block w-100" alt="Slide 2">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Empowering Your Health Journey</h5>
+        <p>Secure, Smart, and Instant Access to Your Medical Data.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="photos/FE3.jpg" class="d-block w-100" alt="Slide 3">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Advanced Security</h5>
+        <p>Protecting Your Data with Cutting-Edge Technology.</p>
+      </div>
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+</section>
+<!-- Features Section -->
+<section id="features" class="container my-5">
+  <div class="row text-center g-4">
+    <div class="col-md-4">
+      <div class="card feature-card p-3">
+        <img src="photos/bg4.png" alt="Security">
+        <div class="card-body">
+          <h5 class="card-title">Top-Notch Security</h5>
+          <p class="card-text">Your health data is encrypted and protected at all levels.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card feature-card p-3">
+        <img src="photos/bg2.png" alt="Access">
+        <div class="card-body">
+          <h5 class="card-title">Instant Access</h5>
+          <p class="card-text">Retrieve your medical information instantly, anytime, anywhere.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card feature-card p-3">
+        <img src="photos/bg3.png" alt="Innovation">
+        <div class="card-body">
+          <h5 class="card-title">Healthcare Innovation</h5>
+          <p class="card-text">Leading the way with smart digital solutions for healthcare.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- About Us Section -->
+<section id="about" class="about-section bg-white">
+  <div class="container">
+    <h2 class="text-center mb-5">About MediVault</h2>
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <img src="photos/bg4.png" class="img-fluid" alt="About MediVault">
+      </div>
+      <div class="col-md-6">
+        <p class="lead">MediVault is a revolutionary digital platform designed to make healthcare safer, faster, and smarter. 
+        We empower patients and doctors with easy access to medical records, ensuring privacy and seamless experience.
+        Join us on the journey to a healthier future with technology you can trust.</p>
+      </div>
+    </div>
+  </div>
+<!-- Footer -->
+<footer>
+  &copy; 2025 MediVault. All rights reserved.
+</footer>
+<!-- Bootstrap Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
