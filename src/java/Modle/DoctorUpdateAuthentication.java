@@ -11,10 +11,17 @@ import java.sql.Statement;
 
 public class DoctorUpdateAuthentication
 {
-    public boolean updateDoctor(DoctorDTO doctor)
+    public String updateDoctor(DoctorDTO doctor)
     {
         try 
         {
+             if (isValueExists("username",doctor.getUsername())) 
+                return "duplicate_username";
+             if (isValueExists("doctoradhaar",doctor.getDoctoradhaar())) 
+                return "duplicate_adhaar";
+             if (isValueExists("doctormail",doctor.getDoctormail())) 
+                return "duplicate_email";
+            
             Connection con = DBConnector.getConnection();
             PreparedStatement pst = con.prepareStatement(
                 "UPDATE doctor SET username=?, doctorname=?, doctordob=?, doctormail=?, " +
@@ -39,14 +46,22 @@ public class DoctorUpdateAuthentication
 
             int i = pst.executeUpdate();
              if(i>0)
-                 return true;
+                 return "true";
         } 
         catch(SQLException e) 
         {
             System.out.println("Update error: " + e.getMessage());
         }
-            return false;
+              return "fail";
     }
+            private boolean isValueExists(String column, String value) throws SQLException 
+            {
+            Statement st = DBConnector.getStatement();
+            String query = "SELECT 1 FROM doctor WHERE " + column + " = '" + value + "' LIMIT 1"; // limit is used to stop the searching after the first match is found 
+            // 1 is for storring 1 or null in the resultSet
+            ResultSet rs = st.executeQuery(query);
+            return rs.next();
+           }
 }
  
 

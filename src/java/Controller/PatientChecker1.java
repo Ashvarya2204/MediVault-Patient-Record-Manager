@@ -57,11 +57,27 @@ public class PatientChecker1 extends HttpServlet
         String register = P1.isRegister(p1);
        //String RegistrationID=register;
 
-        if(register.equalsIgnoreCase("duplicate"))
-        {
-            System.out.println("duplicate data found");
-            response.sendRedirect("Patent_Registration.jsp");
-        }
+        if(register.equalsIgnoreCase("duplicate_username"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Username already exists!");
+             System.out.println("duplicate_username");
+             response.sendRedirect("Patent_Registration.jsp");
+         }
+         else if(register.equalsIgnoreCase("duplicate_adhaar"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Aadhaar already exists!");
+             System.out.println("duplicate_aadhaar");
+             response.sendRedirect("Patent_Registration.jsp");
+         }
+         else if(register.equalsIgnoreCase("duplicate_email"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Email already exists!");
+             System.out.println("duplicate_email");
+             response.sendRedirect("Patent_Registration.jsp");
+         }
         else if(register.equalsIgnoreCase("fail"))
         {
                 System.out.println("Registration failed..");

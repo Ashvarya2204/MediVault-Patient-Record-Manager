@@ -1,3 +1,6 @@
+//this page will be used for forget password or update password opt sending only
+
+
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
@@ -121,7 +124,7 @@
                 });
                 </script>
             <% } %>
-            <script>
+      <script>
             function resendOTP() {
                 fetch('PasswordOTP', {
                     method: 'POST',

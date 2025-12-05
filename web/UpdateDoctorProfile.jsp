@@ -171,9 +171,10 @@
                         <td><input type="text" name="doctorname" value="<%=doctorname%>" required></td>
                     </tr>
                     <tr>
-                        <td><label>Username:</label></td>
-                        <td><input type="text" name="username" value="<%=d1.getUsername()%>" required></td>
-                    </tr>
+                    <td><span class="required">Username:</span></td>
+                    <td><input type="text" id="username" name="username" 
+                        onblur="validateUsernameFormat(this)"oninput="this.classList.remove('validation-error')"required></td>
+                   </tr>
                     <tr>
                         <td><label>Date of birth:</label></td>
                         <td><input type="date" name="doctordob" value="<%=d1.getDoctordob()%>" required></td>
@@ -282,6 +283,17 @@
             togglePasswordVisibility('password1', 'eyeIcon1', 'showLabel1');
         });
             function validateForm() {
+                const username = document.getElementById('username').value.trim();
+
+            if (!validateUsername(username)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Username Format',
+                    html: 'Username must contain:<br>• Minimum 3 characters<br>• At least 1 uppercase letter<br>• At least 1 number<br>• At least 1 special character<br>Example: A1!',
+                    confirmButtonColor: '#576696'
+                });
+                return false;
+            }
                 // Phone validation
                 const phone = document.getElementsByName("doctorcontact")[0].value.replace(/-/g, '');
                 if(phone.length !== 10 || isNaN(phone)) {
@@ -306,7 +318,39 @@
 
                 return true;
             }
+             function validateUsername(username) {
+                // Regex pattern: Min 3 chars, 1 uppercase, 1 number, 1 special character
+                const regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{3,}$/;
+                return regex.test(username);
+                }
 
+               function validateUsernameFormat(input) {
+                if (usernameValidationInProgress) return;
+                usernameValidationInProgress = true;
+
+                const username = input.value.trim();
+                if (username === "") {
+                    usernameValidationInProgress = false;
+                    return true;
+                }
+
+                if (!validateUsername(username)) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Username Format',
+                        html: 'Username must contain:<br>• Minimum 3 characters<br>• At least 1 uppercase letter<br>• At least 1 number<br>• At least 1 special character<br>Example: A1!',
+                        confirmButtonColor: '#576696'
+                    }).then(() => {
+                        usernameValidationInProgress = false;
+                        input.focus();
+                    });
+                    return false;
+                }
+
+                usernameValidationInProgress = false;
+                checkField('username', 'username');
+                return true;
+               }
             function formatPhone(input) {
                 let numbers = input.value.replace(/\D/g, '');
                 if(numbers.length > 10) numbers = numbers.substring(0,10);
@@ -325,5 +369,22 @@
                 }
             }
         </script>
+        </script>
+            <%
+                String error = (String) session.getAttribute("error");
+                if (error != null) {
+                    session.removeAttribute("error");
+            %>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Error',
+                    text: '<%= error %>'
+                });
+            </script>
+            <%
+                }
+            %>
     </body>
 </html>

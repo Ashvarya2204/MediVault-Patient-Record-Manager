@@ -136,6 +136,8 @@
                System.out.println("doctorname home:"+doctorname);
                String RegistrationID = (String) session.getAttribute("RegistrationID");
                System.out.println("reg id home:"+RegistrationID);
+               String doctormail = (String) session.getAttribute("doctormail");
+               System.out.println("Doctormail at doctorhome"+doctormail);
                if(doctorname == null)
                response.sendRedirect("Doctor_Registration.jsp");
         %>
@@ -158,6 +160,7 @@
             <!-- Second Row: Greeting -->
             <div class="col-12">
                 <h3 class="m-0 text-text-dark">Hello, <%= doctorname %></h3>
+                 <h2 class="m-0 text-text-dark"><%= RegistrationID %></h2>
             </div>
         </div>
     </div>

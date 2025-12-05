@@ -1,169 +1,120 @@
-<%@page import="java.sql.*"%>
-<%@page import="db.DBConnector"%>
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>User Reports</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #e6f7ff;
-            margin: 0;
-            padding: 0;
+    <%@ page import="javax.servlet.*, javax.servlet.http.*, javax.servlet.annotation.*" %>
+
+    <%@page contentType="text/html;charset=UTF-8" language="java" %>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Upload Reports - MediVault</title>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <style>
+          body { font-family: Arial, sans-serif; background-color:#e6f7ff; margin:0; padding:0; }
+          .container{ width:80%; margin:40px auto; background:#fff; padding:25px; border-radius:12px; box-shadow:0 8px 18px rgba(0,0,0,0.06);}
+          h2{ text-align:center; color:#007acc; margin:0 0 18px 0; }
+          .meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+          .meta .small { color:#666; font-size:14px; }
+          form { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+          label { font-weight:600; color:#333; }
+          input[type=file], textarea { width:100%; padding:10px; border-radius:6px; border:1px solid #cfe8ff; background:#f8fbff; }
+          textarea { min-height:70px; resize:vertical; }
+          .actions { width:100%; display:flex; justify-content:flex-end; gap:10px; margin-top:10px; }
+          .btn { background:#007acc;color:#fff;padding:10px 18px;border:none;border-radius:8px; cursor:pointer; }
+          .btn:disabled{ opacity:0.6; cursor:not-allowed; }
+          .note { color:#666; font-size:13px; margin-top:6px; }
+          .info-box { background:#f0f9ff; border:1px solid #d6f0ff; padding:12px; border-radius:8px; width:100%; }
+        </style>
+    </head>
+    <body>
+
+    <%
+        String doctormail = (String) session.getAttribute("doctormail");
+        String patientmail = (String) session.getAttribute("patientmail");
+
+        if (doctormail == null) {
+    %>
+    <script>
+        Swal.fire({ icon:'error', title:'Not Logged In', text:'Doctor not logged in. Please login first.' })
+            .then(()=>{ window.location='Login.jsp'; });
+    </script>
+    <%
+            return;
         }
 
-        .container {
-            width: 80%;
-            margin: 50px auto;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        if (patientmail == null) {
+    %>
+    <script>
+        Swal.fire({ icon:'error', title:'No Patient Selected', text:'Please verify patient first.' })
+            .then(()=>{ window.location='Patientdesk.jsp'; });
+    </script>
+    <%
+            return;
         }
+    %>
 
-        h2 {
-            text-align: center;
-            color: #007acc;
-        }
 
-        form {
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        input[type="file"] {
-            padding: 10px;
-        }
-
-        input[type="submit"] {
-            background-color: #007acc;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        input[type="submit"]:hover {
-            background-color: #005f99;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        table, th, td {
-            border: 1px solid #ccc;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: center;
-        }
-
-        th {
-            background-color: #d0eaff;
-        }
-
-        .btn {
-            padding: 6px 12px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .btn-download {
-            background-color: #28a745;
-            color: white;
-        }
-
-        .btn-delete {
-            background-color: #dc3545;
-            color: white;
-        }
-    </style>
-</head>
-<body>
     <div class="container">
-        <h2>Your Uploaded Reports</h2>
+        <h2>Doctor Report Upload Panel</h2>
 
-        <!-- Upload Form -->
-        <form action="UploadPDF" method="post" enctype="multipart/form-data">
-            <input type="file" name="pdfFile" accept="application/pdf" required>
-            <input type="submit" value="Upload PDF">
+        <div class="meta">
+            <div class="small">Doctor: <strong><%= doctormail %></strong></div>
+            <div class="small">Uploading for Patient: <strong><%= patientmail %></strong></div>
+        </div>
+
+        <form action="UploadPDF" method="post" enctype="multipart/form-data" onsubmit="return validateFile()">
+
+            <div class="info-box">
+                <label>Attach PDF Report</label><br>
+                <input type="file" name="pdfFile" id="pdfFile" accept="application/pdf" required>
+                <div class="note">Only PDF files allowed.</div>
+            </div>
+
+            <div style="width:100%;">
+                <label>Doctor's Notes (optional)</label>
+                <textarea name="reportNotes" placeholder="Enter notes (optional)"></textarea>
+            </div>
+
+            <div class="actions">
+                <a href="DoctorHome.jsp" style="text-decoration:none; padding:10px 14px; border-radius:8px; background:#eaf6ff; color:#007acc;">Back</a>
+                <button type="submit" class="btn">Upload Report</button>
+            </div>
         </form>
-
-        <!-- SweetAlert for Messages -->
-        <%
-            String msg = (String) session.getAttribute("message");
-            String msgType = (String) session.getAttribute("messageType");
-            if (msg != null && msgType != null) {
-                session.removeAttribute("message");
-                session.removeAttribute("messageType");
-        %>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script>
-                Swal.fire({
-                    icon: '<%= msgType %>',
-                    title: '<%= msgType.equals("success") ? "Success" : "Error" %>',
-                    text: '<%= msg %>'
-                });
-            </script>
-        <%
-            }
-        %>
-
-        <!-- PDF List Table -->
-        <%
-            String email = (String) session.getAttribute("userEmail");
-            if (email != null) {
-                try {
-                    Connection conn = DBConnector.getConnection();
-                    String query = "SELECT id, file_name FROM uploaded_files WHERE user_email=?";
-                    PreparedStatement ps = conn.prepareStatement(query);
-                    ps.setString(1, email);
-                    ResultSet rs = ps.executeQuery();
-        %>
-            <table>
-                <tr>
-                    <th>File Name</th>
-                    <th>Download</th>
-                    <th>Delete</th>
-                </tr>
-                <%
-                    while (rs.next()) {
-                        String fileName = rs.getString("file_name");
-                        int id = rs.getInt("id");
-                %>
-                <tr>
-                    <td><%= fileName %></td>
-                    <td>
-                        <a href="DownloadPDF?fileName=<%= fileName %>" class="btn btn-download">Download</a>
-                    </td>
-                    <td>
-                        <form action="DeletePDF" method="post" style="display:inline;">
-                            <input type="hidden" name="fileId" value="<%= id %>">
-                            <input type="hidden" name="fileName" value="<%= fileName %>">
-                            <input type="submit" class="btn btn-delete" value="Delete">
-                        </form>
-                    </td>
-                </tr>
-                <%
-                    }
-                    rs.close();
-                    ps.close();
-                } catch (Exception e) {
-                    out.println("<p style='color:red;'>Error loading files.</p>");
-                    e.printStackTrace();
-                }
-            } else {
-                out.println("<p style='color:red;'>Please log in first.</p>");
-            }
-        %>
-            </table>
     </div>
-</body>
-</html>
+
+    <script>
+    function validateFile(){
+        let f = document.getElementById("pdfFile");
+        if(!f.value){
+            Swal.fire("No File", "Please select a PDF file.", "warning");
+            return false;
+        }
+        if(!f.value.toLowerCase().endsWith(".pdf")){
+            Swal.fire("Invalid File", "Only PDF files allowed.", "error");
+            return false;
+        }
+        return true;
+    }
+    </script>
+
+    <%
+        // SHOW SUCCESS / ERROR MESSAGE FROM SERVLET
+        String msg = (String) session.getAttribute("message");
+        String msgType = (String) session.getAttribute("messageType");
+
+        if (msg != null) {
+            session.removeAttribute("message");
+            session.removeAttribute("messageType");
+    %>
+    <script>
+        Swal.fire({
+            icon: '<%= msgType %>',
+            title: '<%= msgType.equals("success") ? "Success" : "Error" %>',
+            text: '<%= msg.replace("'", "\\'") %>'
+        });
+    </script>
+    <%
+        }
+    %>
+
+    </body>
+    </html>

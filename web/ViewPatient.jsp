@@ -95,10 +95,39 @@
             font-size: 1.8rem;
             font-weight: 600;
         }
+                .top-buttons {
+            position: fixed;
+            top: 20px;
+            left: 0;
+            right: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .home-link, .logout-link {
+            color: #576696;
+            text-decoration: none;
+            background: rgba(255,255,255,0.9);
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .home-link:hover, .logout-link:hover {
+            background: #e1e6f5;
+        }
+
     </style>
 </head>
 <body>
-    <a href="logout.jsp" class="logout-btn">Sign Out</a>
+        <div
+        class="top-buttons">
+            <a href="PatientHome.jsp" class="home-link"><h3>Home</h3></a>
+            <a href="logout.jsp" class="logout-link"><h3>Sign out</h3></a>
+        </div>
     
     <div class="profile-card">
         <div class="header">

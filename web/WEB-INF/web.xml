@@ -25,10 +25,6 @@
         <servlet-class>Controller.UpdatePatient</servlet-class>
     </servlet>
     <servlet>
-        <servlet-name>UploadPdf</servlet-name>
-        <servlet-class>Controller.UploadPdf</servlet-class>
-    </servlet>
-    <servlet>
         <servlet-name>UpdatePassword</servlet-name>
         <servlet-class>Controller.UpdatePassword</servlet-class>
     </servlet>
@@ -60,6 +56,10 @@
         <servlet-name>DownloadPDF</servlet-name>
         <servlet-class>Controller.DownloadPDF</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>SaveNote</servlet-name>
+        <servlet-class>Controller.SaveNote</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>LoginChecker</servlet-name>
         <url-pattern>/LoginChecker</url-pattern>
@@ -85,8 +85,8 @@
         <url-pattern>/UpdatePatient</url-pattern>
     </servlet-mapping>
     <servlet-mapping>
-        <servlet-name>UploadPdf</servlet-name>
-        <url-pattern>/UploadPdf</url-pattern>
+        <servlet-name>UploadPDF</servlet-name>
+        <url-pattern>/UploadPDF</url-pattern>
     </servlet-mapping>
     <servlet-mapping>
         <servlet-name>UpdatePassword</servlet-name>
@@ -108,10 +108,7 @@
         <servlet-name>VerifyOTP</servlet-name>
         <url-pattern>/VerifyOTP</url-pattern>
     </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>UploadPDF</servlet-name>
-        <url-pattern>/UploadPDF</url-pattern>
-    </servlet-mapping>
+    
     <servlet-mapping>
         <servlet-name>DeletePDF</servlet-name>
         <url-pattern>/DeletePDF</url-pattern>
@@ -119,6 +116,10 @@
     <servlet-mapping>
         <servlet-name>DownloadPDF</servlet-name>
         <url-pattern>/DownloadPDF</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>SaveNote</servlet-name>
+        <url-pattern>/SaveNote</url-pattern>
     </servlet-mapping>
     <session-config>
         <session-timeout>

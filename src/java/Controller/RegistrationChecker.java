@@ -51,33 +51,33 @@ public class RegistrationChecker extends HttpServlet
         d1.setDoctorworkaddress(doctorworkaddress);
         d1.setPassword(password);
         d1.setRegistrationid(RegistrationID);
-        
-        
+         
         RegistrationAuthenticator R1 = new RegistrationAuthenticator();
         String register = R1.isRegister(d1);
         //String RegistrationID=register;
+        //String user="",adhaar="",mail="",error="";
         
-        if(register.equalsIgnoreCase("duplicate_username"))
-        {
-            HttpSession session=request.getSession(true);
-            session.setAttribute("error","2");
-            System.out.println("duplicate_username");
-            response.sendRedirect("Doctor_Registration.jsp");
-        }
-        /*else if(register.equalsIgnoreCase("duplicate_aadhaar"))
-        {
-            HttpSession session=request.getSession(true);
-            session.setAttribute("error","3");
-            System.out.println("duplicate_aadhaar");
-            response.sendRedirect("Doctor_Registration.jsp");
-        }
+         if(register.equalsIgnoreCase("duplicate_username"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Username already exists!");
+             System.out.println("duplicate_username");
+             response.sendRedirect("Doctor_Registration.jsp");
+         }
+         else if(register.equalsIgnoreCase("duplicate_adhaar"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Aadhaar already exists!");
+             System.out.println("duplicate_aadhaar");
+             response.sendRedirect("Doctor_Registration.jsp");
+         }
          else if(register.equalsIgnoreCase("duplicate_email"))
-        {
-            HttpSession session=request.getSession(true);
-            session.setAttribute("error","4");
-            System.out.println("duplicate_email");
-            response.sendRedirect("Doctor_Registration.jsp");
-        }*/
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Email already exists!");
+             System.out.println("duplicate_email");
+             response.sendRedirect("Doctor_Registration.jsp");
+         }
         else if(register.equalsIgnoreCase("fail"))
         {
                 System.out.println("Registration failed..");
@@ -85,7 +85,6 @@ public class RegistrationChecker extends HttpServlet
         }
         else if(register.equalsIgnoreCase("true"))
         {      
-            
             HttpSession session=request.getSession(true);
             session.setAttribute("doctorname",doctorname);
             System.out.println("doctorname checker:"+doctorname);
@@ -95,12 +94,13 @@ public class RegistrationChecker extends HttpServlet
         }  
         
     }  
-    private String generateRegistrationId(String name, String birthdate) 
-    {
-    String namePart = name.length() >= 3 ? name.substring(0, 3).toUpperCase() : name.toUpperCase();
-    String[] dateParts = birthdate.split("-"); //ye ek array hai yyyy-mm-dd ka 
-    String day = dateParts[2];
-    String month = dateParts[1];
-    return namePart + day + month;
+        //Login for genrating registration id
+        private String generateRegistrationId(String name, String birthdate) 
+        {
+        String namePart = name.length() >= 3 ? name.substring(0, 3).toUpperCase() : name.toUpperCase();
+        String[] dateParts = birthdate.split("-"); //ye ek array hai yyyy-mm-dd ka 
+        String day = dateParts[2];
+        String month = dateParts[1];
+        return namePart + day + month;
    }
 }

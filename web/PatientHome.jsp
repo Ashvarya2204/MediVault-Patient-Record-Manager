@@ -165,6 +165,7 @@
                 <!-- Second Row: Greeting -->
                 <div class="col-12">
                     <h3 class="m-0 text-text-dark">Hello, <%= patientname %></h3>
+                    <h2 class="m-0 text-text-dark"><%= registrationid %></h2>
                 </div>
             </div>
         </div>
@@ -196,7 +197,7 @@
         <div class="card bg-light">
         <h4 class="card-title">View Reports</h4>
         <p class="card-text">Access and download your uploaded medical reports securely.</p>
-        <a href="viewReport.jsp" class="btn btn-custom">View Reports</a>
+        <a href="viewReports.jsp?from=patient" class="btn btn-custom">View Reports</a>
        </div>
 
     </div>

@@ -43,6 +43,7 @@ public class LoginChecker extends HttpServlet
                String doctormail=login1.getDoctormail();
                session.setAttribute("doctorname",doctorname);
                session.setAttribute("RegistrationID",RegistrationID);
+               session.setAttribute("doctormail",doctormail);
                System.out.println(doctorname);
                System.out.println(RegistrationID);
                System.out.println(doctormail);

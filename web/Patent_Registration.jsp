@@ -1,4 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page session="true" %>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -385,25 +387,21 @@
                 }
             }
  </script>
-            <%
-            String error = (String) request.getAttribute("error");
-            if (error != null) {
+           <%
+                String error = (String) session.getAttribute("error");
+                if (error != null) {
+                    session.removeAttribute("error");
             %>
-          <script>
-               <% if (error.equals("2")) { %>
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Username Exists',
-                        text: 'The username is already registered. Please use another.',
-                    });
-                <% } else if (error.equals("3")) { %>
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Aadhaar Exists',
-                        text: 'This Aadhaar number is already registered.',
-                    });
-                <% } %>
-                 </script>
-            <% } %>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Error',
+                    text: '<%= error %>'
+                });
+            </script>
+            <%
+                }
+            %>
     </body>
 </html>

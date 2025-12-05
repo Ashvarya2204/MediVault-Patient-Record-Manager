@@ -1,166 +1,167 @@
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%
+    // doctor is going to login patient desk
+%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.*, javax.servlet.http.*" %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Forgot Password - Send OTP</title>
+    <title>Doctor → Patient Desk | Send OTP</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- 🌟 BEAUTIFUL UI (Same Color Theme) -->
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background: linear-gradient(120deg, #d1e9ff, #f0faff);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
             margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
         }
 
-        h2 {
-            color: #007acc;
-            margin-bottom: 20px;
-        }
-
-        form {
-            background-color: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        .card {
+            background: white;
+            width: 400px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
             text-align: center;
         }
 
-        .email-container {
+        h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #007acc;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
             display: flex;
-            align-items: center;
             justify-content: center;
             margin-bottom: 20px;
+            border: 1px solid #bcd7f5;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f8fbff;
         }
 
-        .email-container input[type="text"] {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px 0 0 6px;
-            outline: none;
+        .input-group input {
+            padding: 12px;
             font-size: 16px;
-        }
-
-        .email-container span {
-            background-color: #f0f0f0;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-left: none;
-            border-radius: 0 6px 6px 0;
-            font-size: 16px;
-        }
-
-        input[type="submit"] {
-            background-color: #007acc;
-            color: white;
-            padding: 10px 20px;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
+            outline: none;
+            width: 65%;
+            background: transparent;
         }
 
-        input[type="submit"]:hover {
-            background-color: #005f99;
+        .input-group span {
+            background: #eaf3ff;
+            padding: 12px 15px;
+            color: #444;
+            font-size: 15px;
+            border-left: 1px solid #bcd7f5;
+        }
+
+        .btn {
+            background: #007acc;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #006bb3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .note {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
         }
     </style>
 </head>
+
 <body>
-    <h2></h2>
+
+<div class="card">
+
+    <h2>Enter Patient Gmail Username</h2>
+
     <form action="SendOTP" method="post" onsubmit="return appendGmail()">
-        <div class="email-container">
-            <input type="text" id="emailUser" required placeholder="Enter Gmail Here">
+
+        <div class="input-group">
+            <input type="text" id="emailUser" name="emailUser" required placeholder="Gmail username">
             <span>@gmail.com</span>
         </div>
-        <input type="hidden" name="userEmail" id="userEmail">
-        <input type="submit" value="Send OTP">
+
+        <input type="hidden" name="email" id="userEmail">
+
+        <button type="submit" class="btn">Send OTP</button>
     </form>
 
-    <script>
-        function appendGmail() {
-            const userPart = document.getElementById('emailUser').value.trim();
-            const fullEmail = userPart + "@gmail.com";
-            document.getElementById('userEmail').value = fullEmail;
-            return true;
+    <div class="note">
+        Enter only the username, domain will be added automatically.
+    </div>
+
+</div>
+
+
+<!-- Append Gmail Logic -->
+<script>
+    function appendGmail() {
+        const userPart = document.getElementById("emailUser").value.trim();
+
+        if (userPart === "") {
+            Swal.fire("Enter Email!", "Email field cannot be empty.", "warning");
+            return false;
         }
-    </script>
 
-    <%-- SweetAlert feedback based on status --%>
-    <%
-        String status = (String) request.getAttribute("status");
-        System.out.print("stautspass="+status);
-        String email=request.getParameter("userEmail");
-        System.out.print("emailpass="+email);
+        if (!/^[A-Za-z0-9._]+$/.test(userPart)) {
+            Swal.fire("Invalid Format!", "Only letters, numbers, dot, underscore allowed.", "error");
+            return false;
+        }
 
-    %>
-            <% if (status != null) { %>
-                 <script>
+        document.getElementById("userEmail").value = userPart + "@gmail.com";
+        return true;
+    }
+</script>
 
-                Swal.fire({
-                    title: "<%= status.equals("success") ? "OTP Sent Successfully!" : "Error" %>",
-                    text: "<%= 
-                        status.equals("success") ? "Please check your email." : 
-                        status.equals("emailNotFound") ? "Email not found. Try again." : 
-                        status.equals("errorSending") ? "Error sending email. Try later." : 
-                        status.equals("dbError") ? "Database error occurred!" : 
-                        "Unknown error." 
-                    %>",
-                    icon: "<%= status.equals("success") ? "success" : "error" %>",
-                    confirmButtonText: "OK"
-                }).then(() => {
-                    <% if ("success".equals(status)) { %>
-                        window.location.href = "EnterOTP.jsp";
-                    <% } %>
-                });
-                </script>
-            <% } %>
-            <script>
-            function resendOTP() {
-                fetch('PasswordOTP', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: 'ajax=true'
-                })
-                .then(function(response) {
-                    return response.text();
-                })
-                .then(function(data) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'OTP Resent!',
-                        text: 'Check your email again.'
-                    });
 
-                    var resendBtn = document.getElementById("resendBtn");
-                    var timerEl = document.getElementById("timer");
-                    var countdown = 60;
+<!-- SweetAlert Status -->
+<%
+    String status = (String) request.getAttribute("status");
+    if (status != null) {
+%>
 
-                    resendBtn.disabled = true;
-                    var interval = setInterval(function() {
-                        if (countdown > 0) {
-                            timerEl.textContent = "Time remaining: " + countdown + " seconds";
-                            countdown--;
-                        } else {
-                            timerEl.textContent = "OTP expired. Please resend.";
-                            resendBtn.disabled = false;
-                            clearInterval(interval);
-                        }
-                    }, 1000);
-                })
-                .catch(function(error) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Resend Failed',
-                        text: 'Please try again later.'
-                    });
-                    console.error("Resend error:", error);
-                });
-            }
-        </script>  
+<script>
+    Swal.fire({
+        title: "<%= status.equals("success") ? "OTP Sent!" : "Error" %>",
+        text: "<%= 
+                status.equals("success") ? "Check the patient's email." :
+                status.equals("emailNotFound") ? "Email not registered." :
+                status.equals("errorSending") ? "Failed to send OTP." :
+                "Database error. Try again."
+              %>",
+        icon: "<%= status.equals("success") ? "success" : "error" %>"
+    }).then(() => {
+        <% if ("success".equals(status)) { %>
+            window.location.href = "EnterOTP.jsp";
+        <% } %>
+    });
+</script>
+
+<% } %>
+
 </body>
 </html>

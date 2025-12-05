@@ -1,31 +1,51 @@
 package Controller;
 
 import java.io.IOException;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import javax.servlet.*;
+import javax.servlet.http.*;
 
-public class VerifyOTP extends HttpServlet 
-{
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String userOTP = request.getParameter("otp");
-        HttpSession session = request.getSession();
-        String email = (String) session.getAttribute("userEmail");
-        System.out.print("Emailverify="+email);
-        String actualOTP = (String) session.getAttribute("otp");
-        long sentTime = (Long) session.getAttribute("otpTime");
-        long currentTime = System.currentTimeMillis();
+/**
+ * VerifyOTP servlet:
+ * - Compares OTP entered with the one stored in session
+ * - Valid for 3 minutes (180000 ms)
+ * - On success sets patientmail in session (so doctor can upload for that patient)
+ */
+public class VerifyOTP extends HttpServlet {
 
-        if (userOTP != null && userOTP.equals(actualOTP) && (currentTime - sentTime) <= 60000) {
-            request.setAttribute("otpStatus", "OTP Verified");
-        } else if ((currentTime - sentTime) > 60000) {
-            request.setAttribute("otpStatus", "OTP expired. Please resend.");
-        } else {
-            request.setAttribute("otpStatus", "Invalid OTP. Please try again.");
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String enteredOTP = request.getParameter("otp");
+        HttpSession session = request.getSession(false);
+
+        if (session == null || session.getAttribute("generatedOTP") == null) {
+            request.setAttribute("verifyStatus", "expired");
+            request.getRequestDispatcher("EnterOTP.jsp").forward(request, response);
+            return;
         }
 
-        request.getRequestDispatcher("EnterOTP.jsp").forward(request, response);
+        String generatedOTP = (String) session.getAttribute("generatedOTP");
+        Long otpTime = (Long) session.getAttribute("otpTime");
+        long current = System.currentTimeMillis();
+
+        if (otpTime == null || (current - otpTime) > 3 * 60 * 1000) {
+            session.removeAttribute("generatedOTP");
+            request.setAttribute("verifyStatus", "expired");
+            request.getRequestDispatcher("EnterOTP.jsp").forward(request, response);
+            return;
+        }
+
+        if (enteredOTP != null && enteredOTP.equals(generatedOTP)) {
+            // Verified: keep patient email in session for doctor actions
+            String patientEmail = (String) session.getAttribute("patientmail");
+            session.setAttribute("patientmail", patientEmail); // ensure present
+            session.setAttribute("userEmail", patientEmail);   // friendly alias for other code
+            session.removeAttribute("generatedOTP");
+            request.setAttribute("verifyStatus", "success");
+            request.getRequestDispatcher("EnterOTP.jsp").forward(request, response);
+        } else {
+            request.setAttribute("verifyStatus", "invalid");
+            request.getRequestDispatcher("EnterOTP.jsp").forward(request, response);
+        }
     }
 }

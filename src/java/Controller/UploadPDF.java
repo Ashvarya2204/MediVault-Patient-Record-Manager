@@ -2,25 +2,45 @@ package Controller;
 
 import db.DBConnector;
 import java.io.*;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import javax.servlet.*;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.http.*;
 
-@MultipartConfig(fileSizeThreshold = 1024 * 1024, // 1MB
-                 maxFileSize = 1024 * 1024 * 10,  // 10MB
-                 maxRequestSize = 1024 * 1024 * 15) // 15MB
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024,
+    maxFileSize = 1024 * 1024 * 20,
+    maxRequestSize = 1024 * 1024 * 25
+)
 public class UploadPDF extends HttpServlet {
 
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session = request.getSession();
-        String userEmail = (String) session.getAttribute("userEmail");
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            session = request.getSession();
+            session.setAttribute("message", "Session expired. Please login.");
+            session.setAttribute("messageType", "error");
+            response.sendRedirect("upload.jsp");
+            return;
+        }
 
-        if (userEmail == null) {
-            session.setAttribute("message", "User not logged in.");
+        String doctormail = (String) session.getAttribute("doctormail");
+        String patientEmail = (String) session.getAttribute("patientmail");
+
+        if (doctormail == null) {
+            session.setAttribute("message", "Doctor not logged in.");
+            session.setAttribute("messageType", "error");
+            response.sendRedirect("upload.jsp");
+            return;
+        }
+
+        if (patientEmail == null) {
+            session.setAttribute("message", "Please verify patient first.");
             session.setAttribute("messageType", "error");
             response.sendRedirect("upload.jsp");
             return;
@@ -28,53 +48,48 @@ public class UploadPDF extends HttpServlet {
 
         try {
             Part filePart = request.getPart("pdfFile");
-            String fileName = getFileName(filePart);
+            if (filePart == null || filePart.getSize() == 0) {
+                session.setAttribute("message", "No file selected.");
+                session.setAttribute("messageType", "error");
+                response.sendRedirect("upload.jsp");
+                return;
+            }
 
-            // Store in user-specific folder: uploads/user@gmail.com/
-            String uploadPath = getServletContext().getRealPath("") + "uploads" + File.separator + userEmail;
-            File uploadDir = new File(uploadPath);
-            if (!uploadDir.exists()) uploadDir.mkdirs();
+            String submittedName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+            if (submittedName == null || submittedName.trim().isEmpty()) {
+                submittedName = "report_" + System.currentTimeMillis() + ".pdf";
+            }
 
-            // Save file to server
-            filePart.write(uploadPath + File.separator + fileName);
+            String uploadFolder = getServletContext().getRealPath("") +
+                    File.separator + "uploads" + File.separator + patientEmail;
 
-            // Save record in DB
-            saveFileRecord(userEmail, fileName);
+            File folder = new File(uploadFolder);
+            if (!folder.exists()) folder.mkdirs();
 
-            session.setAttribute("message", "PDF uploaded successfully!");
+            String fullPath = uploadFolder + File.separator + submittedName;
+            filePart.write(fullPath);
+
+            // DB entry
+            String notes = request.getParameter("reportNotes");
+
+            try (Connection con = DBConnector.getConnection()) {
+                String q = "INSERT INTO uploaded_files (user_email, file_name, report_notes) VALUES (?, ?, ?)";
+                PreparedStatement ps = con.prepareStatement(q);
+                ps.setString(1, patientEmail);
+                ps.setString(2, submittedName);
+                ps.setString(3, notes);
+                ps.executeUpdate();
+            }
+
+            session.setAttribute("message", "Report uploaded successfully!");
             session.setAttribute("messageType", "success");
+
         } catch (Exception e) {
             e.printStackTrace();
-            session.setAttribute("message", "Failed to upload PDF. Please try again.");
+            session.setAttribute("message", "Upload failed: " + e.getMessage());
             session.setAttribute("messageType", "error");
         }
 
         response.sendRedirect("upload.jsp");
-    }
-
-    // Extracts the filename from the file part
-    private String getFileName(Part part) {
-        String contentDisp = part.getHeader("content-disposition");
-        for (String token : contentDisp.split(";")) {
-            if (token.trim().startsWith("filename")) {
-                return token.substring(token.indexOf("=") + 2, token.length() - 1);
-            }
-        }
-        return "unknown.pdf";
-    }
-
-    // Saves record in DB
-    private void saveFileRecord(String email, String fileName) {
-        try {
-            Connection con = DBConnector.getConnection();
-            String sql = "INSERT INTO uploaded_files (user_email, file_name) VALUES (?, ?)";
-            PreparedStatement stmt = con.prepareStatement(sql);
-            stmt.setString(1, email);
-            stmt.setString(2, fileName);
-            stmt.executeUpdate();
-            stmt.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 }

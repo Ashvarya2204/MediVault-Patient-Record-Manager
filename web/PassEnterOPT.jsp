@@ -86,22 +86,64 @@
             });
             </script>
             <% } %>
-            <script>
-                var countdown = 60; // seconds
-                var timerEl = document.getElementById('timer');
-                var resendBtn = document.getElementById('resendBtn');
+           <script>
+            var countdown = 60; // seconds
+            var timerEl = document.getElementById('timer');
+            var resendBtn = document.getElementById('resendBtn');
 
-                var interval = setInterval(function() {
-                    if (countdown > 0) {
-                        timerEl.textContent = "Time remaining: " + countdown + " seconds";
-                        countdown--;
-                    } else {
-                        timerEl.textContent = "OTP expired. Please resend.";
-                        resendBtn.disabled = false;
-                        clearInterval(interval);
-                    }
-                }, 1000);
-            </script>
+            var interval = setInterval(function () {
+                if (countdown > 0) {
+                    timerEl.textContent = "Time remaining: " + countdown + " seconds";
+                    countdown--;
+                } else {
+                    timerEl.textContent = "OTP expired. Please resend.";
+                    resendBtn.disabled = false;
+                    clearInterval(interval);
+                }
+            }, 1000);
 
+            // ✅ WORKING resendOTP FUNCTION
+            function resendOTP() {
+                resendBtn.disabled = true;
+                countdown = 60;
+                timerEl.textContent = "Resending OTP...";
+
+                fetch("PasswordOTP", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: "ajax=true&userEmail=" + encodeURIComponent("<%= email %>")
+                })
+                .then(response => response.text())
+                .then(data => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'OTP Resent!',
+                        text: 'A new OTP has been sent to your email.'
+                    });
+
+                    // Restart the timer
+                    var resendInterval = setInterval(function () {
+                        if (countdown > 0) {
+                            timerEl.textContent = "Time remaining: " + countdown + " seconds";
+                            countdown--;
+                        } else {
+                            timerEl.textContent = "OTP expired. Please resend.";
+                            resendBtn.disabled = false;
+                            clearInterval(resendInterval);
+                        }
+                    }, 1000);
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Could not resend OTP. Try again later.'
+                    });
+                    console.error("Resend error:", error);
+                });
+            }
+      </script>
 </body>
 </html>

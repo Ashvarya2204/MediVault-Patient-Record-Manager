@@ -15,16 +15,20 @@ public class PatientAuthenticator
     {
         try
         {
-          Statement st = DBConnector.getStatement();
-          String username = patient.getUsername();
-          ResultSet rs1= st.executeQuery("Select * from patient where username ='"+username+"'");
-          if(rs1.next())
-              return "duplicate";
-               
+            String username = patient.getUsername();
+            String patientmail = patient.getPatientmail();
+            String patientadhaar= patient.getPatientadhaar();
+            if (isValueExists("username",username)) 
+                return "duplicate_username";
+            if (isValueExists("patientadhaar",patientadhaar)) 
+                return "duplicate_adhaar";
+            if (isValueExists("patientmail",patientmail)) 
+                return "duplicate_email";
+            
+            Statement st = DBConnector.getStatement();
+                
         String patientname = patient.getPatientname();
-        String patientmail = patient.getPatientmail();
         String patientcontact = patient.getPatientcontact();
-        String patientadhaar= patient.getPatientadhaar();
         String patientgen = patient.getPatientgen();
         String patientdob = patient.getPatientdob();
         String patientblood = patient.getPatientblood();
@@ -56,5 +60,13 @@ public class PatientAuthenticator
         }
     return "fail";
     }
+            private boolean isValueExists(String column, String value) throws SQLException 
+            {
+            Statement st = DBConnector.getStatement();
+            String query = "SELECT 1 FROM patient WHERE " + column + " = '" + value + "' LIMIT 1"; // limit is used to stop the searching after the first match is found 
+            // 1 is for storring 1 or null in the resultSet
+            ResultSet rs = st.executeQuery(query);
+            return rs.next();
+            }
 }
    

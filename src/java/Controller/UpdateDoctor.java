@@ -8,6 +8,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 public class UpdateDoctor extends HttpServlet
 {
@@ -51,11 +52,38 @@ public class UpdateDoctor extends HttpServlet
         d1.setDoctorworkaddress(doctorworkaddress);
        
         DoctorUpdateAuthentication doctor = new DoctorUpdateAuthentication();
-        boolean update = doctor.updateDoctor(d1);
+        String update = doctor.updateDoctor(d1);
         
-        if(update)
-         response.sendRedirect("UpdateSuccsesFull.jsp");
-        else
-          response.sendRedirect("UpdateFail.jsp");
+         if(update.equalsIgnoreCase("duplicate_username"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Username already exists!");
+             System.out.println("duplicate_username");
+             response.sendRedirect("UpdateDoctorProfile.jsp");
+         }
+         else if(update.equalsIgnoreCase("duplicate_adhaar"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Aadhaar already exists!");
+             System.out.println("duplicate_aadhaar");
+             response.sendRedirect("UpdateDoctorProfile.jsp");
+         }
+         else if(update.equalsIgnoreCase("duplicate_email"))
+         {
+             HttpSession session=request.getSession(true);
+             session.setAttribute("error", "Email already exists!");
+             System.out.println("duplicate_email");
+             response.sendRedirect("UpdateDoctorProfile.jsp");
+         }
+        else if(update.equalsIgnoreCase("fail"))
+        {
+                System.out.println("Registration failed..");
+                response.sendRedirect("UpdateFail.jsp");
+        }
+        else if(update.equalsIgnoreCase("true"))
+        {      
+            HttpSession session=request.getSession(true);
+            response.sendRedirect("UpdateSuccsesFull.jsp");
+        }  
     }  
 }

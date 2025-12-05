@@ -1,4 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%> 
+<%@ page session="true" %>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -365,33 +367,22 @@
             }
             
         }
-  </script>
-
+     </script>
             <%
-            String error = (String) request.getAttribute("error");
-            System.out.println("Error"+error);
-          if (error != null) {
-           %>
-          <script>
-              <% if ("2".equals(error)) { %>
-                  Swal.fire({
-                      icon: 'warning',
-                      title: 'Username Exists',
-                      text: 'The username is already registered. Please use another.',
-                      confirmButtonColor: '#576696'
-                  });
-              <% } else if ("3".equals(error)) { %>
-                  Swal.fire({
-                      icon: 'warning',
-                      title: 'Aadhaar Exists',
-                      text: 'This Aadhaar number is already registered.',
-                      confirmButtonColor: '#576696'
-                  });
-              <% } %>
-          </script>
-      <%
-          }
-      %>
-
+                String error = (String) session.getAttribute("error");
+                if (error != null) {
+                    session.removeAttribute("error");
+            %>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Error',
+                    text: '<%= error %>'
+                });
+            </script>
+            <%
+                }
+            %>
 </body>
 </html>
